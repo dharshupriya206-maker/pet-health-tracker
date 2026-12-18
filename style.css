@@ -1,0 +1,454 @@
+/* Background */
+body{
+    background: linear-gradient(135deg,#f8fafc,#dbeafe);
+    font-family: Arial, sans-serif;
+}
+
+/* Navbar */
+.navbar{
+    background: linear-gradient(90deg,#4CAF50,#FF914D);
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Cards */
+.card{
+    border:none;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.12);
+    transition:.4s;
+    animation:fadeUp .8s ease;
+}
+
+.card:hover{
+    transform:translateY(-8px) scale(1.03);
+    box-shadow:0 15px 35px rgba(0,0,0,.2);
+}
+
+/* Buttons */
+.btn{
+    border-radius:30px;
+    transition:.3s;
+}
+
+.btn:hover{
+    transform:scale(1.08);
+}
+
+/* Tables */
+table{
+    background:white;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+tr:hover{
+    background:#f1f5f9;
+    transition:.3s;
+}
+
+/* Sidebar */
+.sidebar{
+    background:linear-gradient(180deg,#4CAF50,#2E7D32);
+    min-height:100vh;
+}
+
+.sidebar a{
+    color:white;
+    text-decoration:none;
+    display:block;
+    padding:15px;
+    border-radius:10px;
+    margin:8px;
+    transition:.3s;
+}
+
+.sidebar a:hover{
+    background:#ffffff33;
+    padding-left:25px;
+}
+
+/* Fade Animation */
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(40px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* Page Animation */
+.container,
+.container-fluid{
+    animation:fadeUp .8s;
+}
+<?php
+session_start();
+include("db.php");
+
+// Check login status
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+
+$user_id = $_SESSION['user_id'];
+$name = isset($_SESSION['name']) ? $_SESSION['name'] : 'User';
+
+// --- 1. DYNAMIC STATISTICS COUNTS ---
+$totalPets = 0;
+$totalVaccinations = 0;
+$totalAppointments = 0;
+
+// Total Pets Count
+$petQuery = mysqli_query($conn, "SELECT COUNT(*) AS total FROM pets");
+if ($petQuery && $row = mysqli_fetch_assoc($petQuery)) {
+    $totalPets = $row['total'];
+}
+
+// Total Vaccinations Count
+$vaccineQuery = mysqli_query($conn, "SELECT COUNT(*) AS total FROM vaccinations");
+if ($vaccineQuery && $row = mysqli_fetch_assoc($vaccineQuery)) {
+    $totalVaccinations = $row['total'];
+}
+
+// Total Appointments Count
+$appointmentQuery = mysqli_query($conn, "SELECT COUNT(*) AS total FROM appointments");
+if ($appointmentQuery && $row = mysqli_fetch_assoc($appointmentQuery)) {
+    $totalAppointments = $row['total'];
+}
+
+// --- 2. FETCH DYNAMIC TABLE DATA ---
+// Safe queries using 'id' sorting to prevent unknown column errors
+$recentPetsQuery = mysqli_query($conn, "SELECT * FROM pets ORDER BY id DESC LIMIT 3");
+$vaccinationsQuery = mysqli_query($conn, "SELECT * FROM vaccinations ORDER BY id DESC LIMIT 3");
+?>
+
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Pet Health Tracker Dashboard</title>
+
+    <style> 
+        * { 
+            margin:0; 
+            padding:0; 
+            box-sizing:border-box; 
+            font-family:Arial,sans-serif; 
+        } 
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 25px;
+            background: linear-gradient(rgba(244, 246, 249, 0.90), rgba(244, 246, 249, 0.90)), 
+            url('images/img2.jpg');
+            background-size: contain;
+}
+
+        
+        body { 
+            display:flex; 
+            background:#f4f6f9; 
+        } 
+        
+        /* Sidebar */ 
+        .sidebar { 
+            width:250px; 
+            height:100vh; 
+            background:linear-gradient(180deg,#ff914d,#ff6b00); 
+            background:#0F172A;
+            color:white; 
+            position:fixed; 
+            left:0; 
+            top:0; 
+            padding:20px; 
+        } 
+        
+        .logo { 
+            font-size:28px; 
+            font-weight:bold; 
+            text-align:center; 
+            margin-bottom:30px; 
+        } 
+        
+        .sidebar ul { 
+            list-style:none; 
+        } 
+        
+        .sidebar ul li { 
+            margin:15px 0; 
+        } 
+        
+        .sidebar ul li a { 
+            color:white; 
+            text-decoration:none; 
+            display:block; 
+            padding:12px; 
+            border-radius:8px; 
+            transition:.3s; 
+        } 
+        
+        .sidebar ul li a:hover { 
+            background:rgba(255,255,255,.2); 
+        } 
+        
+        /* Main Section */ 
+        .main { 
+            margin-left:250px; 
+            width:calc(100% - 250px); 
+            padding:25px; 
+        } 
+        
+        .topbar { 
+            display:flex; 
+            justify-content:space-between; 
+            align-items:center; 
+            margin-bottom:20px;
+             
+        } 
+        
+        .topbar h2 { 
+            color:#333; 
+        } 
+        
+        .user { 
+            font-size:18px; 
+            font-weight:bold; 
+            color:#444; 
+        } 
+
+        /* Welcome Banner */ 
+        .banner { 
+            background:linear-gradient(90deg,#ff914d,#ffb36b); 
+            color:white; 
+            padding:25px; 
+            border-radius:15px; 
+            display:flex; 
+            justify-content:space-between; 
+            align-items:center; 
+              background:#0F172A;
+                margin-bottom:30px; 
+        } 
+        
+        .banner h1 { 
+            font-size:30px; 
+            margin-bottom:10px; 
+        } 
+        
+        .banner p { 
+            font-size:16px; 
+        } 
+        
+        .banner img { 
+            width:180px; 
+        } 
+        
+        /* Dashboard Cards */ 
+        .cards { 
+            display:grid; 
+            grid-template-columns:repeat(4,1fr); 
+            gap:20px; 
+            margin-bottom:30px; 
+            
+        } 
+        
+        .card { 
+            background:white; 
+            border-radius:15px; 
+            padding:20px; 
+            box-shadow:0 5px 12px rgba(0,0,0,.1); 
+            transition:.3s; 
+            
+        } 
+        
+        .card:hover { 
+            transform:translateY(-5px); 
+        } 
+        
+        .card h3 { 
+            color:#555; 
+            margin-bottom:10px; 
+        } 
+        
+        .card h2 { 
+            color:#222; 
+        } 
+        
+        /* Table Section */ 
+        .tables { 
+            display:grid; 
+            grid-template-columns:1fr 1fr; 
+            gap:20px; 
+        } 
+        
+        .table-box { 
+            background:white; 
+            
+            padding:20px; 
+            border-radius:15px; 
+            box-shadow:0 5px 10px rgba(0,0,0,.1); 
+        } 
+        
+        .table-box h3 { 
+            margin-bottom:15px; 
+            color:#333; 
+        } 
+        
+        table { 
+            width:100%; 
+            border-collapse:collapse; 
+        } 
+        
+        table th { 
+              background:#0F172A;
+            color:white; 
+            padding:12px; 
+        } 
+        
+        table td { 
+            padding:12px; 
+            border-bottom:1px solid #ddd; 
+            text-align:center; 
+        } 
+
+        .empty-msg {
+            color: #777;
+            font-style: italic;
+        }
+    </style> 
+</head> 
+<body> 
+
+    <!-- Sidebar -->
+    <div class="sidebar"> 
+        <div class="logo">Pet Tracker</div> 
+        <ul> 
+            <li><a href="dashboard.php">👥 User Dashboard</a></li> 
+            <li><a href="pet_menu.php">🐶 Pets</a></li>
+            <li><a href="view_doctor.php">🧑‍⚕️ View Doctors</a></li> 
+            <li><a href="appointment_menu.php">📑 Appointment</a></li> 
+            <li><a href="vaccination.php">💉 Vaccination</a></li>
+            <li><a href="logout.php">🚪 Logout</a></li> 
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        
+        <div class="topbar"> 
+            <h2>Dashboard</h2>
+            <div class="user">Welcome, <?php echo htmlspecialchars($name); ?></div> 
+        </div>
+
+        <div class="banner"> 
+            <div> 
+                <h1>Hello, <?php echo htmlspecialchars($name); ?></h1> 
+                <p>Manage your pets and vaccination records easily.</p> 
+            </div> 
+            <img src="images/dog.png" alt="Dog" onerror="this.style.display='none'">
+        </div> 
+
+        <!-- Statistics Cards (Dynamic Data) --> 
+        <div class="cards"> 
+            <div class="card"> 
+                <h3>Total Pets</h3> 
+                <h2><?php echo $totalPets; ?></h2> 
+            </div> 
+
+            <div class="card"> 
+                <h3>Vaccinations</h3> 
+                <h2><?php echo $totalVaccinations; ?></h2> 
+            </div> 
+
+            <div class="card"> 
+                <h3>Health Records</h3> 
+                <h2>0</h2> 
+            </div> 
+
+            <div class="card"> 
+                <h3>Appointments</h3> 
+                <h2><?php echo $totalAppointments; ?></h2> 
+            </div>
+        </div>
+
+        <!-- Tables (Dynamic Data) -->
+        <div class="tables"> 
+            
+            <!-- Dynamic Recent Pets --> 
+            <div class="table-box"> 
+                <h3>Recent Pets</h3> 
+                <table> 
+                    <thead>
+                        <tr> 
+                            <th>Pet Name</th> 
+                            <th>Type</th> 
+                            <th>Age</th> 
+                        </tr> 
+                    </thead>
+                    <tbody>
+                        <?php 
+                        if ($recentPetsQuery && mysqli_num_rows($recentPetsQuery) > 0) {
+                            while ($pet = mysqli_fetch_assoc($recentPetsQuery)) {
+                                // Fallback checking for column names to avoid undefined index warnings
+                                $petName = $pet['name'] ?? $pet['pet_name'] ?? 'N/A';
+                                $petType = $pet['type'] ?? $pet['pet_type'] ?? 'N/A';
+                                $petAge  = $pet['age']  ?? $pet['pet_age']  ?? 'N/A';
+
+                                echo "<tr>";
+                                echo "<td>" . htmlspecialchars($petName) . "</td>";
+                                echo "<td>" . htmlspecialchars($petType) . "</td>";
+                                echo "<td>" . htmlspecialchars($petAge) . "</td>";
+                                echo "</tr>";
+                            }
+                        } else {
+                            echo "<tr><td colspan='3' class='empty-msg'>No pets found in database.</td></tr>";
+                        }
+                        ?>
+                    </tbody>
+                </table> 
+            </div> 
+
+            <!-- Dynamic Upcoming Vaccinations --> 
+            <div class="table-box"> 
+                <h3>Upcoming Vaccinations</h3> 
+                <table> 
+                    <thead>
+                        <tr> 
+                            <th>Pet</th> 
+                            <th>Vaccine</th> 
+                            <th>Date</th> 
+                        </tr> 
+                    </thead>
+                    <tbody>
+                        <?php 
+                        if ($vaccinationsQuery && mysqli_num_rows($vaccinationsQuery) > 0) {
+                            while ($vac = mysqli_fetch_assoc($vaccinationsQuery)) {
+                                // Fallback checking for column names
+                                $vPet     = $vac['pet_name'] ?? $vac['pet'] ?? $vac['name'] ?? 'N/A';
+                                $vName    = $vac['vaccine_name'] ?? $vac['vaccine'] ?? 'N/A';
+                                $vDate    = $vac['date'] ?? $vac['vaccine_date'] ?? $vac['created_at'] ?? 'N/A';
+
+                                echo "<tr>";
+                                echo "<td>" . htmlspecialchars($vPet) . "</td>";
+                                echo "<td>" . htmlspecialchars($vName) . "</td>";
+                                echo "<td>" . htmlspecialchars($vDate) . "</td>";
+                                echo "</tr>";
+                            }
+                        } else {
+                            echo "<tr><td colspan='3' class='empty-msg'>No vaccinations found in database.</td></tr>";
+                        }
+                        
+                        ?>
+                    </tbody>
+                </table> 
+            </div>
+
+        </div> 
+    </div> 
+</body> 
+</html>
